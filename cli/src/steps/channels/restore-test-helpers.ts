@@ -1,7 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { vi } from "vitest";
-import { result, scriptedMachine } from "../../clis/cli-test-helpers.ts";
 import { prune } from "../../prune/prune.ts";
 import { minimal } from "../../prune/_utils/prune-fixture.ts";
 import { tempDir } from "../github/github-test-helpers.ts";
@@ -38,14 +37,6 @@ export const git = (cwd: string, ...args: string[]) =>
   });
 
 export const otherIdentity = ["-c", "user.name=o", "-c", "user.email=o@o"];
-
-export function installMachine(code = 0) {
-  return scriptedMachine({
-    platform: "darwin",
-    answer: (call) =>
-      call.command === "pnpm" ? result(code, "", "") : undefined,
-  });
-}
 
 // Each test runs a dozen git commands, which crawl when the whole suite runs in parallel.
 vi.setConfig({ testTimeout: 30_000 });

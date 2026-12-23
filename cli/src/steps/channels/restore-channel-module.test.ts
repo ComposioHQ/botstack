@@ -10,27 +10,28 @@ import {
   botWithRemote,
   fixture,
   git,
-  installMachine,
   isolateGit,
   log,
   otherIdentity,
 } from "./restore-test-helpers.ts";
 
+const runLocalBin = vi.hoisted(() => vi.fn());
+vi.mock("../../run-local-bin.ts", () => ({ runLocalBin }));
+
 const copyFixture = usePruneFixture();
 
-beforeEach(isolateGit);
+beforeEach(() => {
+  isolateGit();
+  runLocalBin.mockReset();
+  runLocalBin.mockResolvedValue({ code: 0, output: "" });
+});
 afterEach(cleanTempDirs);
 
-const restore = (
-  dir: string,
-  machine = installMachine(),
-  channel: "telegram" | "slack" = "telegram",
-) =>
+const restore = (dir: string, channel: "telegram" | "slack" = "telegram") =>
   restoreChannelModule({
     dir,
     channel,
     templateRef: fixture,
-    machine,
     gh: "gh",
     log,
   });
@@ -53,9 +54,8 @@ async function remoteMoves(remote: string, file: string, contents: string) {
 describe("restoreChannelModule", () => {
   it("restores a pruned channel as one commit", async () => {
     const { dir, remote } = await botWithRemote(copyFixture);
-    const machine = installMachine();
 
-    expect(await restore(dir, machine)).toBe("restored");
+    expect(await restore(dir)).toBe("restored");
 
     expect(
       existsSync(join(dir, "src/modules/channels/telegram/channel.ts")),
@@ -73,21 +73,23 @@ describe("restoreChannelModule", () => {
     expect(git(remote, "log", "-1", "--format=%s", "main").trim()).toBe(
       "Add the Telegram channel",
     );
-    expect(
-      machine.calls.map((call) => [call.command, ...call.args].join(" ")),
-    ).toContain("pnpm install --no-frozen-lockfile");
+    expect(runLocalBin).toHaveBeenCalledWith(
+      "pnpm",
+      ["install", "--no-frozen-lockfile"],
+      { cwd: dir },
+    );
   });
 
   it("does nothing when the folder matches", async () => {
     const { dir } = await botWithRemote(copyFixture);
     await restore(dir);
     const head = git(dir, "rev-parse", "HEAD");
-    const machine = installMachine();
+    runLocalBin.mockClear();
 
-    expect(await restore(dir, machine)).toBe("already");
+    expect(await restore(dir)).toBe("already");
 
     expect(git(dir, "rev-parse", "HEAD")).toBe(head);
-    expect(machine.calls).toEqual([]);
+    expect(runLocalBin).not.toHaveBeenCalled();
   });
 
   it("leaves an edited folder alone", async () => {
@@ -140,8 +142,9 @@ describe("restoreChannelModule", () => {
   it("when pnpm install fails, says so, commits nothing and leaves the tree clean", async () => {
     const { dir } = await botWithRemote(copyFixture);
     const head = git(dir, "rev-parse", "HEAD");
+    runLocalBin.mockResolvedValueOnce({ code: 1, output: "boom" });
 
-    const error = await failure(restore(dir, installMachine(1)));
+    const error = await failure(restore(dir));
 
     expect(error).toBeInstanceOf(SetupError);
     expect(error instanceof SetupError && error.userMessage).toBe(
@@ -172,7 +175,8 @@ describe("restoreChannelModule", () => {
     const root = tempDir("restore-root-");
     for (const name of ["TMPDIR", "TMP", "TEMP"]) vi.stubEnv(name, root);
 
-    await failure(restore(dir, installMachine(1)));
+    runLocalBin.mockResolvedValueOnce({ code: 1, output: "boom" });
+    await failure(restore(dir));
 
     vi.unstubAllEnvs();
     expect(readdirSync(root)).toEqual([]);
@@ -186,7 +190,7 @@ describe("restoreChannelModule", () => {
       { recursive: true },
     );
 
-    expect(await restore(dir, installMachine(), "slack")).toBe("already");
+    expect(await restore(dir, "slack")).toBe("already");
 
     expect(read(dir, "src/modules/channels/index.ts")).toContain(
       "slackChannel",
@@ -295,7 +299,8 @@ describe("restoreChannelModule", () => {
     );
     writeFileSync(join(dir, "package.json"), mine);
 
-    const error = await failure(restore(dir, installMachine(1)));
+    runLocalBin.mockResolvedValueOnce({ code: 1, output: "boom" });
+    const error = await failure(restore(dir));
 
     expect(error).toBeInstanceOf(SetupError);
     expect(read(dir, "package.json")).toContain('"mine": 1');

@@ -2,11 +2,11 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync } from "node:fs";
 import { readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Machine } from "../../clis/machine.ts";
 import { SetupError } from "../../errors.ts";
 import { moduleManifestSchema } from "../../prune/module-manifest.ts";
 import { packageJsonSchema } from "../../prune/_utils/remove-packages.ts";
 import type { ChannelId } from "../../prune/selection.ts";
+import { runLocalBin } from "../../run-local-bin.ts";
 import type { StepLog } from "../../setup-context.ts";
 import { fetchTemplate } from "../download/_utils/fetch-template.ts";
 import { runGit } from "../github/_utils/run-git.ts";
@@ -31,12 +31,11 @@ export async function restoreChannelModule(input: {
   dir: string;
   channel: ChannelId;
   templateRef: string;
-  machine: Machine;
   /** The command that runs the GitHub CLI. */
   gh: string;
   log: StepLog;
 }): Promise<"restored" | "already" | "edited"> {
-  const { dir, channel, templateRef, machine, gh, log } = input;
+  const { dir, channel, templateRef, gh, log } = input;
   const label = channelLabel[channel];
   if (await channelInPlace({ dir, channel })) return "already";
   await requireDeployBranch(dir);
@@ -152,7 +151,7 @@ export async function restoreChannelModule(input: {
       }
       if (installing) {
         written.push("pnpm-lock.yaml");
-        const installed = await machine.run(
+        const installed = await runLocalBin(
           "pnpm",
           ["install", "--no-frozen-lockfile"],
           { cwd: dir },
@@ -163,7 +162,7 @@ export async function restoreChannelModule(input: {
             userMessage: `Couldn't install the ${label} channel's packages`,
             why: "pnpm install failed.",
             fix: "Run `pnpm install` in the bot's folder to see why, and fix what it reports.",
-            cause: new Error(installed.stderr.slice(-2000)),
+            cause: new Error(installed.output.slice(-2000)),
           });
       }
       await commitAndPush({
