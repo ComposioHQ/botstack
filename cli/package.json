@@ -7,7 +7,7 @@
     "vitest": "5.1.2"
   },
   "name": "create-botstack",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Create your own Botstack: a personal AI bot app.",
   "license": "MIT",
   "repository": {
