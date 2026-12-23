@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.svg" />
-    <img src=".github/assets/banner-light.svg" alt="Botstack" width="100%" />
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.png" />
+    <img src=".github/assets/banner-light.png" alt="Botstack" width="100%" />
   </picture>
 </p>
 
