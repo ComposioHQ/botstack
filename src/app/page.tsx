@@ -15,9 +15,10 @@ export default async function Home() {
   }
 
   return (
-    <main>
+    <main className="flex min-h-dvh flex-col justify-center">
       <Page width="narrow">
         <PageHeader
+          className="justify-center text-center"
           title="Botstack"
           description="Your personal AI bots. Sign in or create an account to start."
         />
