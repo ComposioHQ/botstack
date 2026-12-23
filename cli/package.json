@@ -20,19 +20,15 @@
     "url": "https://github.com/ComposioHQ/botstack/issues"
   },
   "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node -e \"for (const file of ['README.md', 'LICENSE']) require('node:fs').copyFileSync('../' + file, file)\"",
+    "prepublishOnly": "npm run build"
+  },
   "bin": {
-    "create-botstack": "./bin/create-botstack.ts"
+    "create-botstack": "./dist/bin/create-botstack.js"
   },
   "files": [
-    "bin",
-    "src",
-    "!src/**/*.test.ts",
-    "!src/**/__fixtures__",
-    "!src/**/*test-helpers.ts",
-    "!src/**/*.fixture.ts",
-    "!src/**/fake-*.ts",
-    "!src/prune/_utils/prune-fixture.ts",
-    "!src/steps/channels/scripted-prompt.ts"
+    "dist"
   ],
   "engines": {
     "node": ">=26.15.0"

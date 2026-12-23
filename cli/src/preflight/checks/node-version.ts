@@ -1,10 +1,5 @@
-import { readFileSync } from "node:fs";
-import { z } from "zod";
+import { cliPackageJson } from "../../cli-package-json.ts";
 import type { PreflightProblem } from "../preflight-problem.ts";
-
-const packageJson = new URL("../../../package.json", import.meta.url);
-
-const packageSchema = z.object({ engines: z.object({ node: z.string() }) });
 
 function parts(version: string): number[] {
   return version
@@ -14,10 +9,7 @@ function parts(version: string): number[] {
 }
 
 export function checkNodeVersion(): PreflightProblem | undefined {
-  const { engines } = packageSchema.parse(
-    JSON.parse(readFileSync(packageJson, "utf8")),
-  );
-  const floor = engines.node.replace(/^>=/, "");
+  const floor = cliPackageJson.engines.node.replace(/^>=/, "");
   const have = parts(process.versions.node);
   const need = parts(floor);
   const difference =
