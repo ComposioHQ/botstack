@@ -110,3 +110,11 @@ Pruning deletes unchosen module folders and `cli/`, regenerates each registry fr
 ## Pull requests
 
 `pnpm check` and the prune matrix pass, and the description says how you verified the change.
+
+## Releasing
+
+`create-botstack` is published to npm by hand. The CLI downloads its template from the git tag `v<version>`, so the tag and the npm version always match.
+
+1. Bump `version` in `cli/package.json` in a pull request and merge it.
+2. From an up-to-date `main`: `git tag v<version> && git push origin v<version>`.
+3. `pnpm -C cli build`, then `npm publish --access public` from `cli/` (`prepublishOnly` builds again).
