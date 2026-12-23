@@ -8,6 +8,7 @@ export const composioSessionConfig = () =>
   ({
     // Slack is a channel people message the bot on, never a tool it calls.
     toolkits: { disable: ["slackbot"] },
+    manageConnections: { waitForConnections: true },
     multiAccount: {
       enable: true,
       maxAccountsPerToolkit: maxAccountsPerApp,
