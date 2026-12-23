@@ -1,4 +1,3 @@
-import type { Machine } from "../../clis/machine.ts";
 import type { ChannelId } from "../../prune/selection.ts";
 import type { StepLog } from "../../setup-context.ts";
 import { loadSetupState, recordTemplateRef } from "../../state/setup-state.ts";
@@ -15,12 +14,11 @@ export async function restorePickedChannels(input: {
   dir: string;
   channels: ChannelId[];
   template: string;
-  machine: Machine;
   gh: string;
   log: StepLog;
   markStale: () => void;
 }): Promise<void> {
-  const { dir, template, machine, gh, log } = input;
+  const { dir, template, gh, log } = input;
   const picked = channelOrder.filter((id) => input.channels.includes(id));
   const placed = await Promise.all(
     picked.map((channel) => channelInPlace({ dir, channel })),
@@ -44,7 +42,6 @@ export async function restorePickedChannels(input: {
         dir,
         channel,
         templateRef: recorded ?? template,
-        machine,
         gh,
         log,
       });

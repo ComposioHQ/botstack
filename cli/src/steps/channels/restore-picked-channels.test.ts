@@ -1,7 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { result, scriptedMachine } from "../../clis/cli-test-helpers.ts";
 import { SetupError } from "../../errors.ts";
 import type { ChannelId } from "../../prune/selection.ts";
 import { publicAnswersFixture } from "../../answers/_utils/public-answers.fixture.ts";
@@ -14,10 +13,12 @@ import {
   botWithRemote,
   fixture,
   git,
-  installMachine,
   isolateGit,
   log,
 } from "./restore-test-helpers.ts";
+
+const runLocalBin = vi.hoisted(() => vi.fn());
+vi.mock("../../run-local-bin.ts", () => ({ runLocalBin }));
 
 const fetchTemplate = vi.hoisted(() => vi.fn());
 vi.mock("../download/_utils/fetch-template.ts", async () => {
@@ -29,7 +30,11 @@ vi.mock("../download/_utils/fetch-template.ts", async () => {
 });
 
 const copyFixture = usePruneFixture();
-beforeEach(isolateGit);
+beforeEach(() => {
+  isolateGit();
+  runLocalBin.mockReset();
+  runLocalBin.mockResolvedValue({ code: 0, output: "" });
+});
 afterEach(cleanTempDirs);
 
 const added = (dir: string, channels: ChannelId[], markStale = () => {}) =>
@@ -37,7 +42,6 @@ const added = (dir: string, channels: ChannelId[], markStale = () => {}) =>
     dir,
     channels,
     template: fixture,
-    machine: installMachine(),
     gh: "gh",
     log,
     markStale,
@@ -87,20 +91,14 @@ describe("restorePickedChannels", () => {
     const { dir, remote } = await botWithRemote(copyFixture);
     await saveAnswers(dir, publicAnswersFixture);
     const stale = vi.fn();
-    const installs = { count: 0 };
-    const machine = scriptedMachine({
-      platform: "darwin",
-      answer: () => {
-        installs.count += 1;
-        return result(installs.count === 1 ? 0 : 1);
-      },
-    });
+    runLocalBin
+      .mockResolvedValueOnce({ code: 0, output: "" })
+      .mockResolvedValueOnce({ code: 1, output: "boom" });
 
     const error = await restorePickedChannels({
       dir,
       channels: ["slack", "telegram"],
       template: fixture,
-      machine,
       gh: "gh",
       log,
       markStale: stale,
@@ -131,21 +129,20 @@ describe("restorePickedChannels", () => {
     const head = git(dir, "rev-parse", "HEAD");
     const reflog = git(dir, "reflog");
     fetchTemplate.mockClear();
-    const machine = installMachine();
+    runLocalBin.mockClear();
     const stale = vi.fn();
 
     await restorePickedChannels({
       dir,
       channels: ["telegram"],
       template: "v9.9.9",
-      machine,
       gh: "gh",
       log,
       markStale: stale,
     });
 
     expect(fetchTemplate).not.toHaveBeenCalled();
-    expect(machine.calls).toEqual([]);
+    expect(runLocalBin).not.toHaveBeenCalled();
     expect(stale).not.toHaveBeenCalled();
     expect(git(dir, "rev-parse", "HEAD")).toBe(head);
     expect(git(dir, "reflog")).toBe(reflog);

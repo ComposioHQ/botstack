@@ -11,13 +11,19 @@ import {
   botWithRemote,
   fixture,
   git,
-  installMachine,
   isolateGit,
   log,
 } from "./restore-test-helpers.ts";
 
+const runLocalBin = vi.hoisted(() => vi.fn());
+vi.mock("../../run-local-bin.ts", () => ({ runLocalBin }));
+
 const copyFixture = usePruneFixture();
-beforeEach(isolateGit);
+beforeEach(() => {
+  isolateGit();
+  runLocalBin.mockReset();
+  runLocalBin.mockResolvedValue({ code: 0, output: "" });
+});
 afterEach(cleanTempDirs);
 
 const restore = (dir: string, channels: ChannelId[], markStale = vi.fn()) =>
@@ -25,7 +31,6 @@ const restore = (dir: string, channels: ChannelId[], markStale = vi.fn()) =>
     dir,
     channels,
     template: fixture,
-    machine: installMachine(),
     gh: "gh",
     log,
     markStale,

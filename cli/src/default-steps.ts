@@ -329,7 +329,6 @@ export const defaultSteps: StepTable = {
       dir: earlier(ctx.dir, "preflight"),
       channels,
       template: ctx.template,
-      machine: { ...realMachine, env: ctx.env },
       gh: earlier(ctx.signIn, "signIn").github.gh,
       log,
       markStale: () => {

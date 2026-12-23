@@ -1,6 +1,6 @@
 import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SetupError } from "../../errors.ts";
 import { usePruneFixture } from "../../prune/_utils/prune-fixture.ts";
 import { cleanTempDirs } from "../github/github-test-helpers.ts";
@@ -9,13 +9,19 @@ import {
   botWithRemote,
   fixture,
   git,
-  installMachine,
   isolateGit,
   log,
 } from "./restore-test-helpers.ts";
 
+const runLocalBin = vi.hoisted(() => vi.fn());
+vi.mock("../../run-local-bin.ts", () => ({ runLocalBin }));
+
 const copyFixture = usePruneFixture();
-beforeEach(isolateGit);
+beforeEach(() => {
+  isolateGit();
+  runLocalBin.mockReset();
+  runLocalBin.mockResolvedValue({ code: 0, output: "" });
+});
 afterEach(cleanTempDirs);
 
 const restore = (dir: string) =>
@@ -23,7 +29,6 @@ const restore = (dir: string) =>
     dir,
     channel: "telegram",
     templateRef: fixture,
-    machine: installMachine(),
     gh: "gh",
     log,
   }).then(
