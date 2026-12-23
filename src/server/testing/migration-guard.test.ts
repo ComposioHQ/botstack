@@ -117,7 +117,7 @@ describe("committed migrations", () => {
     const migrations = await committedMigrations();
     expect(
       findDroppedHandAppendedIndexes({ modeledSql: modeled, migrations }),
-      "A committed migration drops an index Prisma does not model (listed below). Delete that DROP INDEX from the migration's SQL; README.md › Database says why.",
+      "A committed migration drops an index Prisma does not model (listed below). Delete that DROP INDEX from the migration's SQL; the contributors guide's Database section says why.",
     ).toEqual([]);
 
     const drift = {
