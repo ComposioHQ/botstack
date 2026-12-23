@@ -25,7 +25,7 @@
     "prepublishOnly": "npm run build"
   },
   "bin": {
-    "create-botstack": "./dist/bin/create-botstack.js"
+    "create-botstack": "dist/bin/create-botstack.js"
   },
   "files": [
     "dist"

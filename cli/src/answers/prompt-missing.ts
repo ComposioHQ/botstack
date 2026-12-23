@@ -1,5 +1,6 @@
 import type { z } from "zod";
 import type { ChannelId } from "../prune/selection.ts";
+import { channelLabel } from "../steps/channels/_utils/channel-label.ts";
 import { modelIdSchema, projectNameSchema } from "./answers-schema.ts";
 import type { RawAnswers } from "./_utils/raw-answers.ts";
 import type { PromptFn } from "./prompt-fn.ts";
@@ -89,15 +90,15 @@ export async function promptMissing(
 
   const channelChoices = [
     { value: "imessage", label: "iMessage (Photon)" },
-    { value: "telegram", label: "Telegram" },
-    { value: "slack", label: "Slack" },
+    { value: "telegram", label: "Telegram (Photon)" },
+    { value: "slack", label: "Slack (Composio)" },
   ] as const;
   const addable = channelChoices.filter(
     (choice) => !locked.includes(choice.value),
   );
   const alreadyOn = channelChoices
     .filter((choice) => locked.includes(choice.value))
-    .map((choice) => choice.label);
+    .map((choice) => channelLabel[choice.value]);
   const channels: PromptedAnswers["channels"] =
     known.channels ??
     (addable.length === 0
