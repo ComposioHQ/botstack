@@ -30,6 +30,8 @@ export default async function SettingsPage({
         <Page width="narrow">
           <PageHeader
             title="Settings"
+            titleId="settings-heading"
+            focusable
             actions={
               <form action={signOut}>
                 <Button type="submit" variant="ghost">

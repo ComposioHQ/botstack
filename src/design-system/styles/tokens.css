@@ -26,7 +26,7 @@
 
   /* Lines */
   --ds-line: oklch(0.925 0 0);
-  --ds-line-strong: oklch(0.865 0 0);
+  --ds-line-strong: oklch(0.65 0 0);
 
   /* Action: the brand blue. Primary buttons, links, selection, focus. */
   --ds-action: oklch(0.387 0.264 264.1);
@@ -119,12 +119,13 @@
 
   /* Solid, so a line looks the same on every surface it crosses. */
   --ds-line: oklch(0.255 0 0);
-  --ds-line-strong: oklch(0.34 0 0);
+  --ds-line-strong: oklch(0.52 0 0);
 
   /* The light theme's blue is too dark and too saturated to sit on grey:
      lifted and eased off so it reads as the same blue without glowing. */
   --ds-action: oklch(0.55 0.21 264);
-  --ds-action-hover: oklch(0.6 0.2 264);
+  /* Darker hover fills keep white button labels above 4.5:1 contrast. */
+  --ds-action-hover: oklch(0.52 0.21 264);
   --ds-action-pressed: oklch(0.5 0.2 264);
   --ds-action-ink: oklch(0.76 0.13 264);
   --ds-action-wash: oklch(0.27 0.06 264);
@@ -144,8 +145,8 @@
   --ds-caution-wash: oklch(0.27 0.045 80);
   --ds-caution-line: oklch(0.38 0.07 80);
 
-  --ds-critical: oklch(0.6 0.2 25);
-  --ds-critical-hover: oklch(0.65 0.19 25);
+  --ds-critical: oklch(0.56 0.2 25);
+  --ds-critical-hover: oklch(0.52 0.2 25);
   --ds-critical-ink: oklch(0.76 0.15 22);
   --ds-critical-wash: oklch(0.26 0.055 22);
   --ds-critical-line: oklch(0.38 0.1 22);
@@ -346,6 +347,18 @@
   &[data-popup-open] {
     border-color: var(--ds-focus);
     box-shadow: inset 0 0 0 1px var(--ds-focus);
+  }
+
+  @media (forced-colors: active) {
+    &:focus-visible,
+    &:focus-within:has(:focus-visible),
+    &[data-focused],
+    &[data-popup-open] {
+      border-color: Highlight;
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+      box-shadow: none;
+    }
   }
 }
 

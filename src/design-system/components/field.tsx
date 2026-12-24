@@ -2,6 +2,7 @@
 
 import {
   Field as BaseField,
+  FieldDescription as BaseFieldDescription,
   FieldError as BaseFieldError,
   FieldLabel as BaseFieldLabel,
 } from "@ui-sdk/react/field";
@@ -53,7 +54,7 @@ export function Field({
 export interface FieldLabelProps extends Plain<
   React.ComponentProps<typeof BaseFieldLabel>
 > {
-  /** Marks the field as optional with a quiet hint after the label. */
+  /** Marks the field as optional with a visible hint and accessible description. */
   optional?: boolean;
 }
 
@@ -65,20 +66,30 @@ export function FieldLabel({
   ...props
 }: FieldLabelProps) {
   return (
-    <BaseFieldLabel
-      className={cx(
-        "inline-flex w-fit items-baseline gap-1.5 text-label text-ink select-none data-disabled:text-ink-disabled",
-        className,
-      )}
-      {...props}
-    >
-      {children}
+    <>
+      <BaseFieldLabel
+        className={cx(
+          "inline-flex w-fit items-baseline gap-1.5 text-label text-ink select-none data-disabled:text-ink-disabled",
+          className,
+        )}
+        {...props}
+      >
+        {children}
+        {optional ? (
+          <span
+            aria-hidden="true"
+            className="text-caption text-ink-tertiary group-data-disabled/field:text-ink-disabled"
+          >
+            Optional
+          </span>
+        ) : null}
+      </BaseFieldLabel>
       {optional ? (
-        <span className="text-caption text-ink-tertiary group-data-disabled/field:text-ink-disabled">
+        <BaseFieldDescription className="sr-only">
           Optional
-        </span>
+        </BaseFieldDescription>
       ) : null}
-    </BaseFieldLabel>
+    </>
   );
 }
 

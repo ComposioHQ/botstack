@@ -18,7 +18,7 @@ export const popupMotion =
 
 /** A row in a menu. 32px tall. */
 export const menuItem =
-  "relative flex min-h-8 cursor-default items-center gap-2 rounded-control px-2 py-1.5 text-label font-normal text-ink outline-none select-none data-highlighted:bg-wash data-disabled:text-ink-disabled data-disabled:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-ink-tertiary";
+  "relative flex min-h-8 cursor-default items-center gap-2 rounded-control px-2 py-1.5 text-label font-normal text-ink outline-none select-none data-highlighted:bg-wash data-highlighted:outline-2 data-highlighted:outline-solid data-highlighted:-outline-offset-2 data-highlighted:outline-focus data-disabled:text-ink-disabled data-disabled:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-ink-tertiary";
 
 /** A divider between groups in a menu. The popup must have `p-1`. */
 export const menuSeparator = "-mx-1 my-1 h-px bg-line";

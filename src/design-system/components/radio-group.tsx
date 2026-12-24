@@ -94,14 +94,23 @@ function Dot() {
 
 interface OptionTextProps {
   label: React.ReactNode;
+  labelId: string;
   description?: React.ReactNode;
   descriptionId: string;
 }
 
-function OptionText({ label, description, descriptionId }: OptionTextProps) {
+function OptionText({
+  label,
+  labelId,
+  description,
+  descriptionId,
+}: OptionTextProps) {
   return (
     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-      <span className={cx("text-label", !description && "font-normal")}>
+      <span
+        id={labelId}
+        className={cx("text-label", !description && "font-normal")}
+      >
         {label}
       </span>
       {description ? (
@@ -138,11 +147,13 @@ export function Radio<Value extends string = string>({
   className,
   ...props
 }: RadioProps<Value>) {
+  const labelId = useId();
   const descriptionId = useId();
   const hasLabel = label !== undefined && label !== null;
 
   const control = (
     <BaseRadio
+      aria-labelledby={hasLabel ? labelId : undefined}
       aria-describedby={hasLabel && description ? descriptionId : undefined}
       className={cx(circle, "focus-ring", hasLabel ? "mt-px" : className)}
       {...props}
@@ -164,6 +175,7 @@ export function Radio<Value extends string = string>({
       {control}
       <OptionText
         label={label}
+        labelId={labelId}
         description={description}
         descriptionId={descriptionId}
       />

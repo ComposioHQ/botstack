@@ -2,7 +2,7 @@
 
 import { motion as animated } from "motion/react";
 import { useShortcut } from "@ui-sdk/react/shortcuts";
-import { useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 
 import { usePanelOpen } from "~/app/(app)/_hooks/use-panel-open";
 import { usePrefersReducedMotion } from "~/app/_hooks/use-prefers-reduced-motion";
@@ -39,6 +39,9 @@ export function SidePanel({
     when: () => covering,
     description: "Close the panel",
   });
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
+  const wasCoveringRef = useRef(false);
   // MotionConfig's reducedMotion stops transforms only, not a width animation.
   const reduceMotion = usePrefersReducedMotion();
   const hydrated = useSyncExternalStore(
@@ -46,9 +49,46 @@ export function SidePanel({
     () => true,
     () => false,
   );
+  // Moves DOM focus into the covering panel and back out when it closes.
+  useEffect(() => {
+    const wasCovering = wasCoveringRef.current;
+    wasCoveringRef.current = covering;
+    if (covering && !wasCovering) {
+      // Focus may already be blurred when the chat column becomes inert;
+      // fall back to the toggle button that controls this panel.
+      if (!openerRef.current?.isConnected) {
+        openerRef.current = document.querySelector<HTMLElement>(
+          `[aria-controls="${sidePanelId}"]`,
+        );
+      }
+      closeButtonRef.current?.focus({ preventScroll: true });
+    } else if (!covering && wasCovering && !open) {
+      const target =
+        openerRef.current?.isConnected && !openerRef.current.closest("[inert]")
+          ? openerRef.current
+          : document.querySelector<HTMLElement>(
+              `[aria-controls="${sidePanelId}"]`,
+            );
+      const active = document.activeElement;
+      const inPanel = active?.closest(`#${sidePanelId}`) !== null;
+      if (target && (!active || active === document.body || inPanel)) {
+        target.focus({ preventScroll: true });
+      }
+    }
+  }, [covering, open]);
   return (
     <div ref={ref} className="relative flex h-dvh bg-canvas">
-      <div className="flex min-w-0 flex-1 flex-col">{children}</div>
+      <div
+        inert={covering || undefined}
+        onFocusCapture={(event) => {
+          if (!covering && event.target instanceof HTMLElement) {
+            openerRef.current = event.target;
+          }
+        }}
+        className="flex min-w-0 flex-1 flex-col"
+      >
+        {children}
+      </div>
       {covering ? (
         // While the panel covers the chat, a click anywhere on the chat closes it, like a sheet's backdrop.
         <div
@@ -77,6 +117,7 @@ export function SidePanel({
         <div className="relative h-full w-90 border-l border-line">
           <Tooltip content="Close panel">
             <IconButton
+              ref={closeButtonRef}
               aria-label="Close panel"
               className="absolute top-3 right-3 z-10 rounded-full"
               onClick={() => setOpen(false)}

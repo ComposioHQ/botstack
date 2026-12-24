@@ -63,7 +63,12 @@ export function ActivityTab({ botId }: { botId: string }) {
         aria-labelledby="activity-routines"
         className="flex flex-col gap-2"
       >
-        <SectionHeader size="sm" title="Routines" titleId="activity-routines" />
+        <SectionHeader
+          size="sm"
+          title="Routines"
+          titleId="activity-routines"
+          focusable
+        />
         {routines.data.length === 0 ? (
           <p className="text-label text-ink-secondary">No routines</p>
         ) : (
@@ -80,7 +85,12 @@ export function ActivityTab({ botId }: { botId: string }) {
         aria-labelledby="activity-triggers"
         className="flex flex-col gap-2"
       >
-        <SectionHeader size="sm" title="Triggers" titleId="activity-triggers" />
+        <SectionHeader
+          size="sm"
+          title="Triggers"
+          titleId="activity-triggers"
+          focusable
+        />
         {triggers.data.length === 0 ? (
           <p className="text-label text-ink-secondary">No triggers</p>
         ) : (

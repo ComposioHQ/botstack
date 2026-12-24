@@ -14,6 +14,7 @@ import {
   withQuote,
 } from "~/app/(app)/bots/[botId]/_utils/reply-quote";
 import { IconButton } from "~/design-system/components/button";
+import { Kbd, KbdGroup } from "~/design-system/components/kbd";
 import { Tooltip } from "~/design-system/components/tooltip";
 import { cx } from "~/design-system/lib/cx";
 import {
@@ -106,7 +107,7 @@ export function Composer({
             // Quieter than the design system's field focus: in a chat the field holds focus most of the time,
             // so its edge only lifts a step instead of lighting up.
             className={cx(
-              "flex cursor-text items-end gap-2 rounded-3xl border border-line-strong bg-surface py-1.5 pr-1.5 pl-4 shadow-low transition-colors duration-100 focus-within:border-ink-tertiary",
+              "flex cursor-text items-end gap-2 rounded-3xl border border-line-strong bg-surface py-1.5 pr-1.5 pl-4 shadow-low transition-colors duration-100 focus-within:border-ink-tertiary forced-colors:focus-within:outline-2 forced-colors:focus-within:outline-offset-2 forced-colors:focus-within:outline-[Highlight] forced-colors:focus-within:outline-solid",
               problem !== null &&
                 "border-critical focus-within:border-critical",
             )}
@@ -122,10 +123,20 @@ export function Composer({
               className="max-h-48 min-h-6 flex-1 overflow-y-auto py-1 text-body-lg break-words whitespace-pre-wrap text-ink outline-none data-empty:before:pointer-events-none data-empty:before:text-ink-tertiary data-empty:before:content-[attr(aria-placeholder)]"
             />
             {streaming ? (
-              <Tooltip content="Stop (Esc)">
+              <Tooltip
+                content={
+                  <>
+                    Stop
+                    <KbdGroup aria-hidden="true">
+                      <Kbd tone="inverse">Esc</Kbd>
+                    </KbdGroup>
+                  </>
+                }
+              >
                 <IconButton
                   size="md"
                   aria-label="Stop"
+                  aria-keyshortcuts="Escape"
                   className="rounded-full"
                   loading={stopping}
                   onMouseDown={(event) => event.preventDefault()}

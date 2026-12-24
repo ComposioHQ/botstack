@@ -8,6 +8,8 @@ export interface SectionHeaderProps extends Omit<
   title: React.ReactNode;
   /** The `id` of the heading, for the section's `aria-labelledby`. */
   titleId?: string;
+  /** Allows moving focus to the heading programmatically (for example after deleting an item). */
+  focusable?: boolean;
   /** A small icon before the title, when the section has a mark of its own. */
   icon?: React.ReactNode;
   /** One line under the title saying what the section holds. */
@@ -31,6 +33,7 @@ export interface SectionHeaderProps extends Omit<
 export function SectionHeader({
   title,
   titleId,
+  focusable = false,
   icon,
   description,
   action,
@@ -51,8 +54,10 @@ export function SectionHeader({
       >
         <Heading
           id={titleId}
+          tabIndex={focusable ? -1 : undefined}
           className={cx(
             "flex min-w-0 items-center gap-1.5 [&_svg]:shrink-0",
+            focusable && "rounded-control focus-ring",
             sm
               ? "type-eyebrow text-ink-tertiary [&_svg]:size-3.5"
               : "text-body-lg font-medium text-ink [&_svg]:size-4",
