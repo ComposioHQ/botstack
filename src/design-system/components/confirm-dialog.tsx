@@ -48,6 +48,20 @@ export interface ConfirmDialogProps {
   finalFocus?: DialogContentProps["finalFocus"];
 }
 
+/** Resolves the focus target for the dialog's final focus. */
+function resolveFocusTarget(
+  target: DialogContentProps["finalFocus"],
+): HTMLElement | null | undefined {
+  if (!target || target === "trigger" || target === "none") return undefined;
+  if (typeof target === "function") return target();
+  if (typeof target === "string") {
+    const el = document.querySelector(target);
+    return el instanceof HTMLElement ? el : null;
+  }
+  if (typeof target === "object" && "current" in target) return target.current;
+  return target instanceof HTMLElement ? target : undefined;
+}
+
 /**
  * Asks the user to confirm an action before it runs. Covers the whole flow:
  * the question, the pending state and typing a name to confirm.
@@ -68,6 +82,7 @@ export function ConfirmDialog({
   const [openState, setOpenState] = useState(false);
   const [pending, setPending] = useState(false);
   const [typed, setTyped] = useState("");
+  const confirmedRef = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
   const inputId = useId();
@@ -84,16 +99,20 @@ export function ConfirmDialog({
 
   async function confirm() {
     if (pending || !matches) return;
-    const result = onConfirm();
-    if (!(result instanceof Promise)) {
-      setOpen(false);
-      return;
-    }
-    setPending(true);
+    // Set before calling `onConfirm` so a caller that refetches and unmounts
+    // the dialog's row before settling still moves focus to `finalFocus`.
+    confirmedRef.current = true;
     try {
+      const result = onConfirm();
+      if (!(result instanceof Promise)) {
+        setOpen(false);
+        return;
+      }
+      setPending(true);
       await result;
     } catch {
       // The caller reports the failure; the dialog stays open to retry.
+      confirmedRef.current = false;
       setPending(false);
       return;
     }
@@ -102,13 +121,27 @@ export function ConfirmDialog({
     onOpenChange?.(false);
   }
 
+  function resolveFinalFocus(): HTMLElement | null | undefined {
+    return confirmedRef.current ? resolveFocusTarget(finalFocus) : undefined;
+  }
+
+  const dialogFinalFocus =
+    finalFocus === undefined ||
+    finalFocus === "none" ||
+    finalFocus === "trigger"
+      ? finalFocus
+      : resolveFinalFocus;
+
   return (
     <Dialog
       alert
       open={open}
       onOpenChange={(next) => setOpen(next)}
       onOpenChangeComplete={(isOpen) => {
-        if (!isOpen) setTyped("");
+        if (!isOpen) {
+          confirmedRef.current = false;
+          setTyped("");
+        }
       }}
     >
       {trigger ? <DialogTrigger render={trigger} /> : null}
@@ -117,7 +150,7 @@ export function ConfirmDialog({
         // Destructive dialogs open on the safe choice, or on the field that
         // unlocks the action.
         initialFocus={confirmText === undefined ? cancelRef : inputRef}
-        finalFocus={finalFocus}
+        finalFocus={dialogFinalFocus}
       >
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>

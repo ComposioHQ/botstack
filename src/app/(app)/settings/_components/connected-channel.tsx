@@ -50,6 +50,7 @@ export function ConnectedChannel({
         tone="critical"
         onConfirm={() => disconnect.mutateAsync({ channel })}
         trigger={<Button size="sm">Disconnect</Button>}
+        finalFocus="#settings-heading"
       />
     </div>
   );

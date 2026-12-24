@@ -92,6 +92,7 @@ export function TriggerRow({
           confirmLabel="Delete"
           tone="critical"
           onConfirm={() => remove.mutateAsync({ id: trigger.id })}
+          finalFocus="#activity-triggers"
         />
       </ItemActions>
     </AnimatedItem>

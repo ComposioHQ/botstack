@@ -10,7 +10,6 @@ import {
 import { renderElement } from "@ui-sdk/react/primitive";
 import { cx } from "../lib/cx";
 import { menuItem, menuPopup, menuSeparator } from "../lib/recipes";
-import { Kbd, KbdGroup } from "./kbd";
 
 /** A part's props with `className`, `style` and `children` as plain values. */
 type Plain<Props> = Omit<Props, "className" | "style" | "children"> & {
@@ -86,32 +85,20 @@ export function DropdownMenuContent({
   );
 }
 
-/** The keys of a row's shortcut, pushed to the trailing edge. */
-function Shortcut({ keys }: { keys: string | string[] }) {
-  const list = Array.isArray(keys) ? keys : [keys];
-  return (
-    <KbdGroup className="ml-auto pl-4">
-      {list.map((key) => (
-        <Kbd key={key}>{key}</Kbd>
-      ))}
-    </KbdGroup>
-  );
-}
-
 /** Rows take `closeOnClick` and UI SDK's name for it, `closeOnSelect`. */
 function closes(closeOnClick?: boolean, closeOnSelect?: boolean) {
   return closeOnSelect ?? closeOnClick;
 }
 
 export interface DropdownMenuItemProps extends Plain<
-  Omit<React.ComponentProps<typeof BaseMenuItem>, "shortcut" | "onClick">
+  Omit<React.ComponentProps<typeof BaseMenuItem>, "onClick">
 > {
   /** Runs when the row is chosen, by pointer or keyboard, with the menu's select event. */
   onClick?: (event: Event) => void;
   /** Icon before the label. The row sizes it. */
   icon?: React.ReactNode;
-  /** Keyboard shortcut shown at the trailing edge: one key, or one per array entry. */
-  shortcut?: string | string[];
+  /** Keyboard shortcut in UI SDK format, e.g. `mod+d`; also sets `aria-keyshortcuts`. */
+  shortcut?: React.ComponentProps<typeof BaseMenuItem>["shortcut"];
   /** `critical` for rows that destroy something. Keep them last, after a separator. */
   tone?: "default" | "critical";
   /** Set to false to keep the menu open after the row runs. */
@@ -146,11 +133,11 @@ export function DropdownMenuItem({
             }
           : undefined
       }
+      shortcut={shortcut}
       {...props}
     >
       {icon}
       <span className="min-w-0 flex-1 truncate">{children}</span>
-      {shortcut ? <Shortcut keys={shortcut} /> : null}
     </BaseMenuItem>
   );
 }

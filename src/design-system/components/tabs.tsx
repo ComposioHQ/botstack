@@ -88,7 +88,7 @@ export function TabsList({
             "data-[activation-direction=none]:transition-none",
             variant === "underline" && "-bottom-px h-px bg-ink",
             variant === "segmented" &&
-              "top-1/2 -z-1 h-(--active-tab-height) -translate-y-1/2 rounded-inner border border-line bg-surface shadow-low",
+              "top-1/2 -z-1 h-(--active-tab-height) -translate-y-1/2 rounded-inner border-2 border-action bg-surface shadow-low",
           )}
         />
       </BaseTabsList>

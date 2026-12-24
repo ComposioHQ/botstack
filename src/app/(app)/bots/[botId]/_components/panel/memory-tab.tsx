@@ -62,9 +62,6 @@ export function MemoryTab({ botId }: { botId: string }) {
                     key={file.path}
                     title={file.label}
                     selected={file.path === selectedPath}
-                    aria-current={
-                      file.path === selectedPath ? "true" : undefined
-                    }
                     onOpen={() =>
                       setSelectedPath(
                         file.path === selectedPath ? null : file.path,

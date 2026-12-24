@@ -109,18 +109,6 @@ export interface ItemProps extends Omit<React.ComponentProps<"li">, "title"> {
   selected?: boolean;
 }
 
-// A press on a control in the row, or in a dialog or menu the row opened,
-// belongs there. React bubbles the latter through the row though they are
-// drawn elsewhere, so they are told apart by not being in the row's element.
-function own(target: EventTarget, row: HTMLElement) {
-  if (target === row) return true;
-  if (!(target instanceof Element) || !row.contains(target)) return false;
-  const control = target.closest(
-    "button, a, input, select, textarea, label, [role=menuitem], [role=switch], [role=checkbox]",
-  );
-  return !control || !row.contains(control);
-}
-
 /** One row of an `ItemList`. */
 export function Item({
   media,
@@ -140,28 +128,9 @@ export function Item({
     <li
       data-slot="item"
       data-selected={selected ? "" : undefined}
-      {...(onOpen
-        ? {
-            tabIndex: 0,
-            onClick: (event: React.MouseEvent<HTMLLIElement>) => {
-              if (own(event.target, event.currentTarget)) onOpen();
-            },
-            onKeyDown: (event: React.KeyboardEvent<HTMLLIElement>) => {
-              if (event.target !== event.currentTarget) return;
-              if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                onOpen();
-              }
-            },
-          }
-        : null)}
       className={cx(
         (onOpen || link) &&
-          "transition-colors duration-100 first:rounded-t-box last:rounded-b-box hover:bg-wash data-selected:bg-wash",
-        onOpen && "cursor-pointer focus-ring",
-        // The link's hit area is the row; controls in the row sit above it.
-        link &&
-          "relative [&_[data-slot=item-actions]]:relative [&_[data-slot=item-actions]]:z-10",
+          "relative transition-colors duration-100 first:rounded-t-box last:rounded-b-box hover:bg-wash data-selected:bg-wash [&_[data-slot=item-actions]]:relative [&_[data-slot=item-actions]]:z-10",
         // Cells stack under the title on narrow screens and take the list's
         // columns from `sm`. Rows are at least as tall as one with a button, so
         // a row with only a badge does not sit shorter than its neighbours.
@@ -204,6 +173,15 @@ export function Item({
               ),
               children: title,
             })
+          ) : onOpen ? (
+            <button
+              type="button"
+              aria-current={selected ? "true" : undefined}
+              onClick={onOpen}
+              className="block w-full cursor-pointer rounded-control text-left text-label text-pretty text-ink focus-ring after:absolute after:inset-0"
+            >
+              {title}
+            </button>
           ) : (
             <div className="text-label text-pretty text-ink">{title}</div>
           )}

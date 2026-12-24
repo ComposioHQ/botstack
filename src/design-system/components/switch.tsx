@@ -9,7 +9,7 @@ const track = [
   "bg-line-strong ease-snap cursor-pointer transition-[background-color] duration-100",
   // Stretch the hit area to at least 24px tall without moving the track.
   "before:absolute before:-inset-x-0.5 before:-inset-y-1.5 before:content-['']",
-  "hover:bg-ink-disabled active:bg-ink-tertiary",
+  "hover:bg-ink-tertiary active:bg-ink-secondary",
   "data-checked:bg-action data-checked:hover:bg-action-hover data-checked:active:bg-action-pressed",
   "data-invalid:outline-critical",
   "data-readonly:cursor-default",
@@ -56,11 +56,13 @@ export function Switch({
   className,
   ...props
 }: SwitchProps) {
+  const labelId = useId();
   const descriptionId = useId();
   const hasLabel = label !== undefined && label !== null;
 
   const control = (
     <BaseSwitch
+      aria-labelledby={hasLabel ? labelId : undefined}
       aria-describedby={hasLabel && description ? descriptionId : undefined}
       className={cx(
         track,
@@ -92,7 +94,10 @@ export function Switch({
     >
       {control}
       <span className="flex min-w-0 flex-col gap-0.5">
-        <span className={cx("text-label", !description && "font-normal")}>
+        <span
+          id={labelId}
+          className={cx("text-label", !description && "font-normal")}
+        >
           {label}
         </span>
         {description ? (

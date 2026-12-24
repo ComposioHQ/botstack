@@ -90,6 +90,7 @@ export function RoutineRow({
           confirmLabel="Delete"
           tone="critical"
           onConfirm={() => remove.mutateAsync({ id: routine.id })}
+          finalFocus="#activity-routines"
         />
       </ItemActions>
     </AnimatedItem>

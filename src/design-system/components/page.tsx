@@ -47,8 +47,12 @@ export interface PageHeaderProps extends Omit<
 > {
   /** A mark for the thing the page is about: an icon, a logo, an avatar. */
   media?: React.ReactNode;
-  /** The thing's name. The top bar already names the destination. */
+  /** The thing's name, rendered as the page's level-one heading. */
   title: React.ReactNode;
+  /** Optional `id` for the heading, e.g. as a programmatic focus target. */
+  titleId?: string;
+  /** Allows moving focus to the heading programmatically (for example after deleting an item). */
+  focusable?: boolean;
   /** One or two sentences under the title. */
   description?: React.ReactNode;
   /** Buttons for the whole page, at the far end. Main one last. */
@@ -61,6 +65,8 @@ export interface PageHeaderProps extends Omit<
 export function PageHeader({
   media,
   title,
+  titleId,
+  focusable = false,
   description,
   actions,
   layout = "inline",
@@ -90,7 +96,16 @@ export function PageHeader({
           </div>
         ) : null}
         <div className="flex min-w-0 flex-col gap-1">
-          <h2 className="text-title text-balance text-ink">{title}</h2>
+          <h1
+            id={titleId}
+            tabIndex={focusable ? -1 : undefined}
+            className={cx(
+              "text-title text-balance text-ink",
+              focusable && "rounded-control focus-ring",
+            )}
+          >
+            {title}
+          </h1>
           {description ? (
             <p className="max-w-prose text-body text-pretty text-ink-secondary">
               {description}
