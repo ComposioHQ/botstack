@@ -18,6 +18,14 @@ export const sidePanelId = "side-panel";
 
 const subscribeToNothing = () => () => undefined;
 
+const findPanelToggle = (): HTMLElement | null => {
+  const el = document.querySelector(`[aria-controls="${sidePanelId}"]`);
+  return el instanceof HTMLElement ? el : null;
+};
+
+const isFocusableOpener = (el: HTMLElement | null): el is HTMLElement =>
+  el !== null && el.isConnected && !el.closest("[inert]");
+
 /**
  * The page beside a 360 px panel on the right that holds `panel`. The panel opens and closes
  * by animating its width; below 1024 px it covers the chat under the header instead of narrowing it,
@@ -39,6 +47,7 @@ export function SidePanel({
     when: () => covering,
     description: "Close the panel",
   });
+  const panelRef = useRef<HTMLElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
   const wasCoveringRef = useRef(false);
@@ -53,24 +62,27 @@ export function SidePanel({
   useEffect(() => {
     const wasCovering = wasCoveringRef.current;
     wasCoveringRef.current = covering;
+
     if (covering && !wasCovering) {
       // Focus may already be blurred when the chat column becomes inert;
       // fall back to the toggle button that controls this panel.
       if (!openerRef.current?.isConnected) {
-        openerRef.current = document.querySelector<HTMLElement>(
-          `[aria-controls="${sidePanelId}"]`,
-        );
+        openerRef.current = findPanelToggle();
       }
-      closeButtonRef.current?.focus({ preventScroll: true });
-    } else if (!covering && wasCovering && !open) {
-      const target =
-        openerRef.current?.isConnected && !openerRef.current.closest("[inert]")
-          ? openerRef.current
-          : document.querySelector<HTMLElement>(
-              `[aria-controls="${sidePanelId}"]`,
-            );
+      if (!panelRef.current?.contains(document.activeElement)) {
+        closeButtonRef.current?.focus({ preventScroll: true });
+      }
+      return;
+    }
+
+    if (!covering && wasCovering && !open) {
+      const target = isFocusableOpener(openerRef.current)
+        ? openerRef.current
+        : findPanelToggle();
+      openerRef.current = null;
+
       const active = document.activeElement;
-      const inPanel = active?.closest(`#${sidePanelId}`) !== null;
+      const inPanel = Boolean(active && panelRef.current?.contains(active));
       if (target && (!active || active === document.body || inPanel)) {
         target.focus({ preventScroll: true });
       }
@@ -79,7 +91,7 @@ export function SidePanel({
   return (
     <div ref={ref} className="relative flex h-dvh bg-canvas">
       <div
-        inert={covering || undefined}
+        inert={covering}
         onFocusCapture={(event) => {
           if (!covering && event.target instanceof HTMLElement) {
             openerRef.current = event.target;
@@ -98,6 +110,7 @@ export function SidePanel({
         />
       ) : null}
       <animated.aside
+        ref={panelRef}
         // Remounted once hydrated, so the stored state shows at once instead of animating open on load.
         key={hydrated ? "client" : "server"}
         id={sidePanelId}

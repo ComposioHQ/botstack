@@ -48,16 +48,18 @@ export interface ConfirmDialogProps {
   finalFocus?: DialogContentProps["finalFocus"];
 }
 
+/** Resolves the focus target for the dialog's final focus. */
 function resolveFocusTarget(
   target: DialogContentProps["finalFocus"],
 ): HTMLElement | null | undefined {
   if (!target || target === "trigger" || target === "none") return undefined;
   if (typeof target === "function") return target();
   if (typeof target === "string") {
-    return document.querySelector<HTMLElement>(target);
+    const el = document.querySelector(target);
+    return el instanceof HTMLElement ? el : null;
   }
-  if ("current" in target) return target.current;
-  return target;
+  if (typeof target === "object" && "current" in target) return target.current;
+  return target instanceof HTMLElement ? target : undefined;
 }
 
 /**
@@ -100,13 +102,13 @@ export function ConfirmDialog({
     // Set before calling `onConfirm` so a caller that refetches and unmounts
     // the dialog's row before settling still moves focus to `finalFocus`.
     confirmedRef.current = true;
-    const result = onConfirm();
-    if (!(result instanceof Promise)) {
-      setOpen(false);
-      return;
-    }
-    setPending(true);
     try {
+      const result = onConfirm();
+      if (!(result instanceof Promise)) {
+        setOpen(false);
+        return;
+      }
+      setPending(true);
       await result;
     } catch {
       // The caller reports the failure; the dialog stays open to retry.
@@ -118,6 +120,17 @@ export function ConfirmDialog({
     if (openProp === undefined) setOpenState(false);
     onOpenChange?.(false);
   }
+
+  function resolveFinalFocus(): HTMLElement | null | undefined {
+    return confirmedRef.current ? resolveFocusTarget(finalFocus) : undefined;
+  }
+
+  const dialogFinalFocus =
+    finalFocus === undefined ||
+    finalFocus === "none" ||
+    finalFocus === "trigger"
+      ? finalFocus
+      : resolveFinalFocus;
 
   return (
     <Dialog
@@ -137,14 +150,7 @@ export function ConfirmDialog({
         // Destructive dialogs open on the safe choice, or on the field that
         // unlocks the action.
         initialFocus={confirmText === undefined ? cancelRef : inputRef}
-        finalFocus={
-          finalFocus === undefined
-            ? undefined
-            : finalFocus === "none" || finalFocus === "trigger"
-              ? finalFocus
-              : () =>
-                  confirmedRef.current ? resolveFocusTarget(finalFocus) : null
-        }
+        finalFocus={dialogFinalFocus}
       >
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>

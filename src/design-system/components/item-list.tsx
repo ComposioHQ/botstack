@@ -100,8 +100,9 @@ export interface ItemProps extends Omit<React.ComponentProps<"li">, "title"> {
   /** Under the title and its line: a meter or a bar that belongs to the row. */
   footer?: React.ReactNode;
   /**
-   * Opens the row's detail via a button stretched over the row with
-   * `aria-expanded`, so `<li>` stays a list item and row actions sit above it.
+   * Opens the row's detail. The whole row becomes pressable: it highlights
+   * on hover, takes focus, and answers Enter and Space. Buttons and links
+   * inside it keep working on their own.
    */
   onOpen?: () => void;
   /** Marks the row whose detail is open. */
@@ -175,7 +176,7 @@ export function Item({
           ) : onOpen ? (
             <button
               type="button"
-              aria-expanded={selected}
+              aria-current={selected ? "true" : undefined}
               onClick={onOpen}
               className="block w-full cursor-pointer rounded-control text-left text-label text-pretty text-ink focus-ring after:absolute after:inset-0"
             >
