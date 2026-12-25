@@ -28,6 +28,10 @@ export async function callComposio<T>(input: {
       body: input.body,
       schema: input.schema,
       step: input.step,
+      // Composio POSTs (creating auth configs / webhook subscriptions, rotating secrets)
+      // carry no Idempotency-Key, so retrying a timed-out or 5xx POST can create duplicates
+      // or hit conflicts on the retry.
+      ...(input.method === "POST" ? { attempts: 1 } : {}),
     });
   return send("v3")
     .catch((error: Error) => {

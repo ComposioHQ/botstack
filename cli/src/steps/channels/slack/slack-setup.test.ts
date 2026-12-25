@@ -260,6 +260,37 @@ describe("slackSetup", () => {
     );
   });
 
+  it("does not retry non-idempotent POST requests on 5xx", async () => {
+    const world = freshWorld();
+    const calls: { method: string; path: string }[] = [];
+    const base = await slackContext({ world });
+    const originalFetch = globalThis.fetch;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string, init: RequestInit = {}) => {
+        const parsed = new URL(url);
+        const method = init.method ?? "GET";
+        calls.push({ method, path: parsed.pathname });
+        if (method === "POST" && parsed.pathname.endsWith("/auth_configs")) {
+          return Promise.resolve(
+            new Response(JSON.stringify({ error: "boom" }), {
+              status: 500,
+              headers: { "content-type": "application/json" },
+            }),
+          );
+        }
+        return originalFetch(url, init);
+      }),
+    );
+
+    const error = await slackSetup.provision(base.context).then(...failure);
+    expect(error).toBeInstanceOf(SetupError);
+    const postAuthCalls = calls.filter(
+      (c) => c.method === "POST" && c.path.endsWith("/auth_configs"),
+    );
+    expect(postAuthCalls).toHaveLength(1);
+  });
+
   it("stops when Vercel has no Composio key to read", async () => {
     const run = await slackContext({ world: freshWorld(), existingEnv: {} });
     const error = await slackSetup.provision(run.context).then(...failure);
